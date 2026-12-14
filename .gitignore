@@ -1,0 +1,7 @@
+# Abaikan folder panduan & prompt AI lokal agar tidak ikut ter-push ke repository pengumpulan dosen
+panduan-kelompok/
+
+# File sistem & editor lokal
+.DS_Store
+Thumbs.db
+.vscode/
