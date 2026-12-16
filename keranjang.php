@@ -5,6 +5,23 @@ if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "member") {
     exit;
 }
 
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $aksi = $_POST["aksi"] ?? "";
+    $index = (int) ($_POST["index"] ?? -1);
+
+    if ($aksi === "hapus" && isset($_SESSION["keranjang"][$index])) {
+        unset($_SESSION["keranjang"][$index]);
+        $_SESSION["keranjang"] = array_values($_SESSION["keranjang"]);
+    } elseif ($aksi === "ubah" && isset($_SESSION["keranjang"][$index])) {
+        $jumlah_baru = trim($_POST["jumlah"] ?? "0");
+        if (ctype_digit($jumlah_baru) && (int) $jumlah_baru >= 1) {
+            $_SESSION["keranjang"][$index]["jumlah"] = (int) $jumlah_baru;
+        }
+    }
+    header("Location: keranjang.php");
+    exit;
+}
+
 $keranjang = $_SESSION["keranjang"] ?? array();
 $total_awal = 0;
 
@@ -52,12 +69,28 @@ require_once "includes/header.php";
                             </td>
                             <td><?php echo htmlspecialchars($item["nama_produk"]); ?></td>
                             <td>Rp<?php echo number_format($item["harga"], 0, ",", "."); ?></td>
-                            <td><?php echo (int) $item["jumlah"]; ?></td>
-                            <td class="fw-semibold text-info">
+                            <td>
+                                <form method="POST" action="keranjang.php" class="d-flex gap-1">
+                                    <input type="hidden" name="aksi" value="ubah">
+                                    <input type="hidden" name="index" value="<?php echo (int) $idx; ?>">
+                                    <input type="number" name="jumlah" min="1"
+                                           value="<?php echo (int) $item["jumlah"]; ?>"
+                                           class="form-control form-control-sm input-jumlah-item"
+                                           data-harga="<?php echo (int) $item["harga"]; ?>"
+                                           data-index="<?php echo (int) $idx; ?>" required>
+                                    <button type="submit" class="btn btn-outline-info btn-sm">Simpan</button>
+                                </form>
+                            </td>
+                            <td id="subtotal-<?php echo (int) $idx; ?>" class="fw-semibold text-info">
                                 Rp<?php echo number_format($subtotal, 0, ",", "."); ?>
                             </td>
                             <td>
-                                <span class="text-secondary small">Menunggu Tahap 2</span>
+                                <form method="POST" action="keranjang.php"
+                                      onsubmit="return confirm('Hapus item ini dari keranjang?');">
+                                    <input type="hidden" name="aksi" value="hapus">
+                                    <input type="hidden" name="index" value="<?php echo (int) $idx; ?>">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>
@@ -78,5 +111,36 @@ require_once "includes/header.php";
         </div>
     <?php } ?>
 </div>
+
+<script>
+function hitungTotalKeranjang() {
+    var semuaInput = document.querySelectorAll(".input-jumlah-item");
+    var totalSemua = 0;
+
+    semuaInput.forEach(function (input) {
+        var harga = parseInt(input.dataset.harga, 10);
+        var qty = parseInt(input.value, 10);
+        if (isNaN(qty) || qty < 1) {
+            qty = 1;
+            input.value = 1;
+        }
+        var subtotal = harga * qty;
+        totalSemua += subtotal;
+        var elSub = document.getElementById("subtotal-" + input.dataset.index);
+        if (elSub) {
+            elSub.textContent = "Rp" + subtotal.toLocaleString("id-ID");
+        }
+    });
+
+    var elTotal = document.getElementById("total-keranjang");
+    if (elTotal) {
+        elTotal.textContent = "Rp" + totalSemua.toLocaleString("id-ID");
+    }
+}
+
+document.querySelectorAll(".input-jumlah-item").forEach(function (input) {
+    input.addEventListener("input", hitungTotalKeranjang);
+});
+</script>
 
 <?php require_once "includes/footer.php"; ?>
