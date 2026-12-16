@@ -133,53 +133,73 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$judul_halaman = $game["nama_game"] . " - LimaTopUp";
+$judul_halaman = $game["nama_game"] . " - AFE Store";
 require_once "includes/header.php";
 ?>
 
 <div class="row g-4">
     <div class="col-lg-4">
-        <div class="kartu-gelap p-4">
-            <h3 class="fw-bold text-info"><?php echo htmlspecialchars($game["nama_game"]); ?></h3>
-            <p class="text-secondary small"><?php echo htmlspecialchars($game["deskripsi"]); ?></p>
-            <hr class="border-secondary">
-            <p class="small mb-0 text-secondary">
-                1. Masukkan data akun sesuai format.<br>
-                2. Pilih nominal item.<br>
-                3. Sistem memvalidasi ID ke database lokal.
-            </p>
+        <div class="kartu-gelap overflow-hidden">
+            <?php
+            $path_gambar = "assets/img/" . ($game["gambar"] ?? "");
+            $ada_gambar = !empty($game["gambar"]) && file_exists($path_gambar);
+            ?>
+            <div class="cover-game-wrap">
+                <?php if ($ada_gambar) { ?>
+                    <img src="<?php echo htmlspecialchars($path_gambar); ?>"
+                         alt="<?php echo htmlspecialchars($game["nama_game"]); ?>">
+                <?php } else { ?>
+                    <div class="w-100 h-100 d-flex align-items-center justify-content-center font-outfit fs-3 fw-bold teks-aksen">
+                        <?php echo htmlspecialchars($game["nama_game"]); ?>
+                    </div>
+                <?php } ?>
+            </div>
+            <div class="p-4">
+                <span class="badge bg-aksen text-dark mb-2">PROSES SIMULASI INSTAN</span>
+                <h3 class="fw-bold mb-2"><?php echo htmlspecialchars($game["nama_game"]); ?></h3>
+                <p class="text-secondary small mb-3"><?php echo htmlspecialchars($game["deskripsi"]); ?></p>
+                <hr class="border-secondary border-opacity-25">
+                <ol class="small text-secondary ps-3 mb-0">
+                    <li class="mb-1">Masukkan data akun pemain sesuai format.</li>
+                    <li class="mb-1">Pilih nominal item top-up.</li>
+                    <li>Klik lanjut untuk validasi akun &amp; pembayaran.</li>
+                </ol>
+            </div>
         </div>
     </div>
 
     <div class="col-lg-8">
-        <div class="kartu-gelap p-4">
-            <?php if (!empty($errors)) { ?>
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        <?php foreach ($errors as $pesan) { ?>
-                            <li><?php echo htmlspecialchars($pesan); ?></li>
-                        <?php } ?>
-                    </ul>
+        <?php if (!empty($errors)) { ?>
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    <?php foreach ($errors as $pesan) { ?>
+                        <li><?php echo htmlspecialchars($pesan); ?></li>
+                    <?php } ?>
+                </ul>
+            </div>
+        <?php } ?>
+
+        <?php if ($info_akun !== "" && empty($errors)) { ?>
+            <div class="alert alert-success"><?php echo htmlspecialchars($info_akun); ?></div>
+        <?php } ?>
+
+        <form method="POST" action="game.php?slug=<?php echo urlencode($game["slug"]); ?>" class="form-validasi-js">
+            <div class="kartu-gelap p-4 mb-3">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="lingkaran-step">1</span>
+                    <h5 class="mb-0">Masukkan Data Akun Pemain</h5>
                 </div>
-            <?php } ?>
-
-            <?php if ($info_akun !== "" && empty($errors)) { ?>
-                <div class="alert alert-success"><?php echo htmlspecialchars($info_akun); ?></div>
-            <?php } ?>
-
-            <form method="POST" action="game.php?slug=<?php echo urlencode($game["slug"]); ?>" class="form-validasi-js">
-                <h5 class="mb-3">1. Masukkan Data Akun Pemain</h5>
-                <div class="row g-3 mb-4">
+                <div class="row g-3">
                     <?php if ($game["tipe_form"] === "mlbb") { ?>
                         <div class="col-md-7">
-                            <label class="form-label">User ID</label>
+                            <label class="form-label small text-secondary">User ID</label>
                             <input type="text" name="player_id" class="form-control"
                                    value="<?php echo htmlspecialchars($player_id); ?>"
                                    placeholder="Contoh: 12345678"
                                    data-wajib="true" data-angka="true" data-label="User ID" required>
                         </div>
                         <div class="col-md-5">
-                            <label class="form-label">Server ID</label>
+                            <label class="form-label small text-secondary">Server ID</label>
                             <input type="text" name="server_id" class="form-control"
                                    value="<?php echo htmlspecialchars($server_id); ?>"
                                    placeholder="Contoh: 1234"
@@ -187,7 +207,7 @@ require_once "includes/header.php";
                         </div>
                     <?php } elseif ($game["tipe_form"] === "ff") { ?>
                         <div class="col-12">
-                            <label class="form-label">Player ID</label>
+                            <label class="form-label small text-secondary">Player ID</label>
                             <input type="text" name="player_id" class="form-control"
                                    value="<?php echo htmlspecialchars($player_id); ?>"
                                    placeholder="Contoh: 987654321"
@@ -195,14 +215,14 @@ require_once "includes/header.php";
                         </div>
                     <?php } elseif ($game["tipe_form"] === "genshin") { ?>
                         <div class="col-md-7">
-                            <label class="form-label">UID</label>
+                            <label class="form-label small text-secondary">UID</label>
                             <input type="text" name="player_id" class="form-control"
                                    value="<?php echo htmlspecialchars($player_id); ?>"
                                    placeholder="Contoh: 800123456"
                                    data-wajib="true" data-angka="true" data-label="UID" required>
                         </div>
                         <div class="col-md-5">
-                            <label class="form-label">Server Region</label>
+                            <label class="form-label small text-secondary">Server Region</label>
                             <select name="server_id" class="form-select" data-wajib="true" data-label="Server Region" required>
                                 <option value="">-- Pilih Region --</option>
                                 <?php foreach (array("Asia", "America", "Europe", "TW, HK, MO") as $reg) { ?>
@@ -214,8 +234,18 @@ require_once "includes/header.php";
                         </div>
                     <?php } ?>
                 </div>
+                <div class="mt-3">
+                    <button type="submit" name="aksi" value="cek" class="btn btn-outline-aksen btn-sm">
+                        Cek Validasi Akun
+                    </button>
+                </div>
+            </div>
 
-                <h5 class="mb-3">2. Pilih Nominal Top-Up</h5>
+            <div class="kartu-gelap p-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="lingkaran-step">2</span>
+                    <h5 class="mb-0">Pilih Nominal Top-Up</h5>
+                </div>
                 <div class="row g-3 mb-4">
                     <?php while ($prod = mysqli_fetch_assoc($daftar_produk)) { ?>
                         <div class="col-md-6">
@@ -226,22 +256,19 @@ require_once "includes/header.php";
                                    <?php echo ($product_id_terpilih === (int) $prod["id"]) ? "checked" : ""; ?>>
                             <label class="pilihan-paket-label" for="prod-<?php echo (int) $prod["id"]; ?>">
                                 <div class="fw-semibold"><?php echo htmlspecialchars($prod["nama_produk"]); ?></div>
-                                <div class="text-info small">Rp<?php echo number_format($prod["harga"], 0, ",", "."); ?></div>
+                                <div class="teks-aksen small fw-bold harga-angka mt-1">
+                                    Rp<?php echo number_format($prod["harga"], 0, ",", "."); ?>
+                                </div>
                             </label>
                         </div>
                     <?php } ?>
                 </div>
 
-                <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" name="aksi" value="cek" class="btn btn-outline-info">
-                        Cek Validasi Akun
-                    </button>
-                    <button type="submit" name="aksi" value="lanjut" class="btn btn-info text-dark fw-semibold flex-grow-1">
-                        <?php echo (($_SESSION["role"] ?? "guest") === "member") ? "Tambah ke Keranjang (Member)" : "Beli Langsung 1 Item (Guest)"; ?>
-                    </button>
-                </div>
-            </form>
-        </div>
+                <button type="submit" name="aksi" value="lanjut" class="btn btn-aksen w-100 py-2">
+                    <?php echo (($_SESSION["role"] ?? "guest") === "member") ? "Tambah ke Keranjang (Member)" : "Beli Sekarang 1 Item (Guest)"; ?>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 

@@ -70,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$judul_halaman = "Daftar Member - LimaTopUp";
+$judul_halaman = "Daftar Member - AFE Store";
 require_once "includes/header.php";
 ?>
 
@@ -113,10 +113,10 @@ require_once "includes/header.php";
                     <input type="password" class="form-control" id="konfirmasi_password" name="konfirmasi_password"
                            data-wajib="true" data-label="Konfirmasi Password" required>
                 </div>
-                <button type="submit" class="btn btn-info w-100 fw-semibold text-dark">Daftar Sekarang</button>
+                <button type="submit" class="btn btn-aksen w-100">Daftar Sekarang</button>
             </form>
             <p class="mt-3 mb-0 small text-center text-secondary">
-                Sudah punya akun? <a href="login.php" class="text-info">Login di sini</a>
+                Sudah punya akun? <a href="login.php" class="teks-aksen text-decoration-none">Login di sini</a>
             </p>
         </div>
     </div>
