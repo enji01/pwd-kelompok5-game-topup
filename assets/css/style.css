@@ -1,76 +1,259 @@
 :root {
-    --bg-utama: #0f172a;
-    --bg-permukaan: #1e293b;
-    --border-halus: #334155;
-    --aksen-biru: #38bdf8;
-    --teks-utama: #f8fafc;
-    --teks-sekunder: #94a3b8;
+    --bg-utama: #101116;
+    --bg-navbar: #0b0c10;
+    --bg-permukaan: #181a22;
+    --bg-input: #11131a;
+    --border-halus: rgba(255, 255, 255, 0.08);
+    --aksen-utama: #f59e0b;
+    --aksen-hover: #fbbf24;
+    --aksen-oranye: #ea580c;
+    --teks-utama: #f4f4f5;
+    --teks-sekunder: #a1a1aa;
 }
 
 body {
     background-color: var(--bg-utama);
     color: var(--teks-utama);
-    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-toko, .font-outfit {
+    font-family: "Outfit", sans-serif;
+    letter-spacing: -0.02em;
+}
+
+.harga-angka {
+    font-variant-numeric: tabular-nums;
 }
 
 main.container {
     flex: 1;
 }
 
-.nav-kustom,
-.footer-kustom {
-    background-color: #020617;
+/* Navbar & Footer ala Top-Up Store */
+.nav-kustom {
+    background-color: rgba(11, 12, 16, 0.92);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-halus);
 }
 
+.brand-toko {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+
 .footer-kustom {
-    border-bottom: none;
+    background-color: var(--bg-navbar);
     border-top: 1px solid var(--border-halus);
 }
 
-.hero-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+/* Warna Aksen & Tombol Utama (Warm Gold / Amber) */
+.teks-aksen {
+    color: var(--aksen-utama) !important;
+}
+
+.bg-aksen {
+    background-color: var(--aksen-utama) !important;
+}
+
+.btn-aksen {
+    background-color: var(--aksen-utama);
+    border-color: var(--aksen-utama);
+    color: #11131a;
+    font-weight: 600;
+}
+
+.btn-aksen:hover, .btn-aksen:focus {
+    background-color: var(--aksen-hover);
+    border-color: var(--aksen-hover);
+    color: #11131a;
+}
+
+.btn-outline-aksen {
+    border-color: rgba(245, 158, 11, 0.55);
+    color: var(--aksen-utama);
+    font-weight: 500;
+}
+
+.btn-outline-aksen:hover {
+    background-color: var(--aksen-utama);
+    border-color: var(--aksen-utama);
+    color: #11131a;
+}
+
+.badge-tamu {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: var(--teks-sekunder);
+    font-weight: 500;
+    padding: 0.42rem 0.65rem;
+}
+
+/* Banner Promo Beranda */
+.promo-showcase {
+    background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(234, 88, 12, 0.12), transparent 40%),
+        var(--bg-permukaan);
     border: 1px solid var(--border-halus);
     border-radius: 16px;
     padding: 2rem;
 }
 
-.kartu-gelap {
-    background-color: var(--bg-permukaan);
+.step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-halus);
-    border-radius: 12px;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
     color: var(--teks-utama);
 }
 
-.kartu-game {
-    transition: transform 0.2s ease, border-color 0.2s ease;
+.step-chip span {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--aksen-utama);
+    color: #11131a;
+    font-weight: 700;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.kartu-game:hover {
+/* Kartu & Form Input Gelap */
+.kartu-gelap {
+    background-color: var(--bg-permukaan);
+    border: 1px solid var(--border-halus);
+    border-radius: 14px;
+    color: var(--teks-utama);
+}
+
+.form-control, .form-select {
+    background-color: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--teks-utama);
+    border-radius: 10px;
+}
+
+.form-control::placeholder {
+    color: #71717a;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--bg-input);
+    color: var(--teks-utama);
+    border-color: var(--aksen-utama);
+    box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.18);
+}
+
+.form-control[readonly] {
+    background-color: rgba(255, 255, 255, 0.04);
+    color: var(--teks-sekunder);
+}
+
+/* Kartu Game ala Toko Top-Up (IFGameshop / Codashop / Laperstore) */
+.kartu-game-store {
+    background-color: var(--bg-permukaan);
+    border: 1px solid var(--border-halus);
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--teks-utama);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kartu-game-store:hover {
     transform: translateY(-4px);
-    border-color: var(--aksen-biru);
+    border-color: rgba(245, 158, 11, 0.7);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    color: #ffffff;
 }
 
+.cover-game-wrap {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(145deg, #1f222d 0%, #121319 100%);
+    overflow: hidden;
+}
+
+.cover-game-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.kartu-game-store:hover .cover-game-wrap img {
+    transform: scale(1.04);
+}
+
+/* Lingkaran Nomor Langkah di Halaman Detail Game */
+.lingkaran-step {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--aksen-utama);
+    color: #11131a;
+    font-family: "Outfit", sans-serif;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Kartu Paket Nominal */
 .pilihan-paket-label {
     display: block;
-    background-color: #0f172a;
-    border: 1px solid var(--border-halus);
+    background-color: var(--bg-input);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 13px 15px;
     cursor: pointer;
+    position: relative;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
+.pilihan-paket-label:hover {
+    border-color: rgba(245, 158, 11, 0.45);
+}
+
 .pilihan-paket-radio:checked + .pilihan-paket-label {
-    border-color: var(--aksen-biru);
-    background-color: rgba(56, 189, 248, 0.12);
+    border-color: var(--aksen-utama);
+    background-color: rgba(245, 158, 11, 0.11);
+}
+
+.pilihan-paket-radio:checked + .pilihan-paket-label::after {
+    content: "✓";
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--aksen-utama);
+    color: #11131a;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .table-dark-kustom {
-    --bs-table-bg: #1e293b;
-    --bs-table-color: #f8fafc;
-    --bs-table-border-color: #334155;
+    --bs-table-bg: #181a22;
+    --bs-table-color: #f4f4f5;
+    --bs-table-border-color: rgba(255, 255, 255, 0.08);
 }
