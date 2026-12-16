@@ -54,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
-$judul_halaman = "Login - LimaTopUp";
+$judul_halaman = "Login - AFE Store";
 require_once "includes/header.php";
 ?>
 
@@ -97,10 +97,10 @@ require_once "includes/header.php";
                     <input type="password" class="form-control" id="password" name="password"
                            data-wajib="true" data-label="Password" required>
                 </div>
-                <button type="submit" class="btn btn-info w-100 fw-semibold text-dark">Masuk</button>
+                <button type="submit" class="btn btn-aksen w-100">Masuk</button>
             </form>
             <p class="mt-3 mb-0 small text-center text-secondary">
-                Belum punya akun Member? <a href="register.php" class="text-info">Daftar di sini</a>
+                Belum punya akun Member? <a href="register.php" class="teks-aksen text-decoration-none">Daftar di sini</a>
             </p>
         </div>
     </div>
