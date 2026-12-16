@@ -1,0 +1,76 @@
+:root {
+    --bg-utama: #0f172a;
+    --bg-permukaan: #1e293b;
+    --border-halus: #334155;
+    --aksen-biru: #38bdf8;
+    --teks-utama: #f8fafc;
+    --teks-sekunder: #94a3b8;
+}
+
+body {
+    background-color: var(--bg-utama);
+    color: var(--teks-utama);
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main.container {
+    flex: 1;
+}
+
+.nav-kustom,
+.footer-kustom {
+    background-color: #020617;
+    border-bottom: 1px solid var(--border-halus);
+}
+
+.footer-kustom {
+    border-bottom: none;
+    border-top: 1px solid var(--border-halus);
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border-halus);
+    border-radius: 16px;
+    padding: 2rem;
+}
+
+.kartu-gelap {
+    background-color: var(--bg-permukaan);
+    border: 1px solid var(--border-halus);
+    border-radius: 12px;
+    color: var(--teks-utama);
+}
+
+.kartu-game {
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.kartu-game:hover {
+    transform: translateY(-4px);
+    border-color: var(--aksen-biru);
+}
+
+.pilihan-paket-label {
+    display: block;
+    background-color: #0f172a;
+    border: 1px solid var(--border-halus);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pilihan-paket-radio:checked + .pilihan-paket-label {
+    border-color: var(--aksen-biru);
+    background-color: rgba(56, 189, 248, 0.12);
+}
+
+.table-dark-kustom {
+    --bs-table-bg: #1e293b;
+    --bs-table-color: #f8fafc;
+    --bs-table-border-color: #334155;
+}
