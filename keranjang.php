@@ -32,7 +32,7 @@ require_once "includes/header.php";
 <div class="kartu-gelap p-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="mb-0">Keranjang Belanja Member</h3>
-        <a href="index.php" class="btn btn-outline-info btn-sm">+ Tambah Item Lain</a>
+        <a href="index.php" class="btn btn-outline-aksen btn-sm">+ Tambah Item Lain</a>
     </div>
 
     <?php if (($_GET["status"] ?? "") === "ditambah") { ?>
@@ -78,10 +78,10 @@ require_once "includes/header.php";
                                            class="form-control form-control-sm input-jumlah-item"
                                            data-harga="<?php echo (int) $item["harga"]; ?>"
                                            data-index="<?php echo (int) $idx; ?>" required>
-                                    <button type="submit" class="btn btn-outline-info btn-sm">Simpan</button>
+                                    <button type="submit" class="btn btn-outline-aksen btn-sm">Simpan</button>
                                 </form>
                             </td>
-                            <td id="subtotal-<?php echo (int) $idx; ?>" class="fw-semibold text-info">
+                            <td id="subtotal-<?php echo (int) $idx; ?>" class="fw-semibold teks-aksen">
                                 Rp<?php echo number_format($subtotal, 0, ",", "."); ?>
                             </td>
                             <td>
@@ -101,11 +101,11 @@ require_once "includes/header.php";
         <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top border-secondary">
             <div>
                 <span class="text-secondary">Total Sementara:</span>
-                <span id="total-keranjang" class="fs-4 fw-bold text-info ms-2">
+                <span id="total-keranjang" class="fs-4 fw-bold teks-aksen ms-2">
                     Rp<?php echo number_format($total_awal, 0, ",", "."); ?>
                 </span>
             </div>
-            <a href="checkout.php" class="btn btn-info text-dark fw-semibold px-4">
+            <a href="checkout.php" class="btn btn-aksen px-4">
                 Lanjut ke Checkout
             </a>
         </div>
