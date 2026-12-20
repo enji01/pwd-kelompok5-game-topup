@@ -1,0 +1,136 @@
+<?php
+require_once "cek_admin.php";
+require_once "../config/koneksi.php";
+
+$errors = array();
+$status_msg = $_GET["status"] ?? "";
+
+// Proses Tambah Data
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nama_game = trim($_POST["nama_game"] ?? "");
+    $slug = strtolower(trim($_POST["slug"] ?? ""));
+    $tipe_form = $_POST["tipe_form"] ?? "";
+    $deskripsi = trim($_POST["deskripsi"] ?? "");
+    $gambar = trim($_POST["gambar"] ?? "");
+    $status_aktif = (int) ($_POST["status_aktif"] ?? 1);
+
+    if (empty($nama_game)) $errors[] = "Nama game wajib diisi.";
+    if (empty($slug)) $errors[] = "Slug wajib diisi (contoh: mobile-legends).";
+    if (!in_array($tipe_form, array("mlbb", "ff", "genshin"), true)) $errors[] = "Tipe form tidak valid.";
+    if (empty($deskripsi)) $errors[] = "Deskripsi wajib diisi.";
+
+    if (empty($errors)) {
+        try {
+            $sql = "INSERT INTO games (nama_game, slug, tipe_form, deskripsi, gambar, status_aktif) VALUES (?, ?, ?, ?, ?, ?)";
+            $stmt = mysqli_prepare($koneksi, $sql);
+            mysqli_stmt_bind_param($stmt, "sssssi", $nama_game, $slug, $tipe_form, $deskripsi, $gambar, $status_aktif);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+            header("Location: game.php?status=simpan_sukses");
+            exit;
+        } catch (mysqli_sql_exception $e) {
+            if ($e->getCode() === 1062) {
+                $errors[] = "Slug sudah dipakai game lain, gunakan slug yang unik.";
+            } else {
+                $errors[] = "Gagal menyimpan data: " . $e->getMessage();
+            }
+        }
+    }
+}
+
+$daftar_game = mysqli_query($koneksi, "SELECT * FROM games ORDER BY id DESC");
+
+$judul_halaman = "Kelola Data Game - Admin";
+require_once "header_admin.php";
+?>
+
+<h3 class="mb-3">CRUD Data Game</h3>
+
+<?php if ($status_msg === "simpan_sukses") { ?>
+    <div class="alert alert-success">Data game berhasil disimpan.</div>
+<?php } ?>
+
+<?php if (!empty($errors)) { ?>
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            <?php foreach ($errors as $p) { ?>
+                <li><?php echo htmlspecialchars($p); ?></li>
+            <?php } ?>
+        </ul>
+    </div>
+<?php } ?>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="kartu-gelap p-3">
+            <h5 class="mb-3">Tambah Game Baru</h5>
+            <form method="POST" action="game.php" class="form-validasi-js">
+                <div class="mb-2">
+                    <label class="form-label small">Nama Game</label>
+                    <input type="text" name="nama_game" class="form-control form-control-sm"
+                           data-wajib="true" data-label="Nama Game" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Slug URL</label>
+                    <input type="text" name="slug" class="form-control form-control-sm"
+                           placeholder="contoh: mobile-legends"
+                           data-wajib="true" data-label="Slug" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Tipe Form Akun</label>
+                    <select name="tipe_form" class="form-select form-select-sm" required>
+                        <?php foreach (array("mlbb" => "MLBB (User + Server ID)", "ff" => "Free Fire (Player ID)", "genshin" => "Genshin (UID + Region)") as $k => $lbl) { ?>
+                            <option value="<?php echo $k; ?>"><?php echo $lbl; ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Nama File Gambar (di assets/img/)</label>
+                    <input type="text" name="gambar" class="form-control form-control-sm" placeholder="mlbb.jpg">
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small">Deskripsi</label>
+                    <textarea name="deskripsi" rows="3" class="form-control form-control-sm"
+                              data-wajib="true" data-label="Deskripsi" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Status</label>
+                    <select name="status_aktif" class="form-select form-select-sm">
+                        <option value="1">Aktif</option>
+                        <option value="0">Nonaktif</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-aksen btn-sm w-100">Tambah Game</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="kartu-gelap p-3">
+            <div class="table-responsive">
+                <table class="table table-dark-kustom table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Game</th>
+                            <th>Slug</th>
+                            <th>Form</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php while ($g = mysqli_fetch_assoc($daftar_game)) { ?>
+                            <tr>
+                                <td class="fw-semibold"><?php echo htmlspecialchars($g["nama_game"]); ?></td>
+                                <td class="small text-secondary"><?php echo htmlspecialchars($g["slug"]); ?></td>
+                                <td><span class="badge bg-secondary"><?php echo htmlspecialchars($g["tipe_form"]); ?></span></td>
+                                <td><?php echo ((int) $g["status_aktif"] === 1) ? '<span class="badge bg-success">Aktif</span>' : '<span class="badge bg-danger">Nonaktif</span>'; ?></td>
+                            </tr>
+                        <?php } ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php require_once "footer_admin.php"; ?>
