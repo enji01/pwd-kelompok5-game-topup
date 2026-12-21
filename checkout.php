@@ -61,9 +61,23 @@ if (empty($item_tervalidasi)) {
     exit;
 }
 
+// Jika Member, ambil saldo poin terbaru dari tabel users
+$saldo_poin = 0;
+if ($mode === "member") {
+    $stmt_u = mysqli_prepare($koneksi, "SELECT poin FROM users WHERE id = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt_u, "i", $_SESSION["user_id"]);
+    mysqli_stmt_execute($stmt_u);
+    $row_u = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_u));
+    mysqli_stmt_close($stmt_u);
+    $saldo_poin = (int) ($row_u["poin"] ?? 0);
+}
+
 $errors = array();
 $info_sukses = "";
 $email_pembeli = ($mode === "member") ? $_SESSION["email"] : "";
+$pilihan_diskon = "none";
+$kode_voucher = "";
+$jumlah_poin_input = 0;
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($mode === "guest") {
@@ -77,8 +91,62 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $email_pembeli = $_SESSION["email"];
     }
 
+    $potongan = 0;
+    $poin_dipakai = 0;
+    $voucher_id = null;
+
+    // Aturan RULE-08: Member boleh memilih pakai Poin ATAU Voucher (tidak boleh gabung)
+    if ($mode === "member") {
+        $pilihan_diskon = $_POST["pilihan_diskon"] ?? "none";
+
+        if ($pilihan_diskon === "poin") {
+            $poin_str = trim($_POST["jumlah_poin"] ?? "0");
+            if (!ctype_digit($poin_str) || (int) $poin_str <= 0) {
+                $errors[] = "Masukkan jumlah poin berupa angka lebih dari 0.";
+            } else {
+                $jumlah_poin_input = (int) $poin_str;
+                if ($jumlah_poin_input > $saldo_poin) {
+                    $errors[] = "Saldo poinmu tidak mencukupi (saldo saat ini: " . $saldo_poin . " poin).";
+                } else {
+                    $poin_dipakai = $jumlah_poin_input;
+                    $potongan = min($subtotal_asli, $poin_dipakai * 1000);
+                }
+            }
+        } elseif ($pilihan_diskon === "voucher") {
+            $kode_voucher = strtoupper(trim($_POST["kode_voucher"] ?? ""));
+            if (empty($kode_voucher)) {
+                $errors[] = "Masukkan kode voucher jika memilih opsi voucher.";
+            } else {
+                $stmt_v = mysqli_prepare($koneksi, "SELECT * FROM vouchers WHERE kode = ? AND status_aktif = 1 LIMIT 1");
+                mysqli_stmt_bind_param($stmt_v, "s", $kode_voucher);
+                mysqli_stmt_execute($stmt_v);
+                $v = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_v));
+                mysqli_stmt_close($stmt_v);
+
+                if (!$v) {
+                    $errors[] = "Kode voucher tidak ditemukan atau sedang nonaktif.";
+                } elseif ((int) $v["kuota"] <= 0) {
+                    $errors[] = "Kuota penggunaan voucher sudah habis.";
+                } elseif ($v["berlaku_sampai"] < date("Y-m-d")) {
+                    $errors[] = "Kode voucher sudah melewati batas tanggal berlaku.";
+                } else {
+                    $voucher_id = (int) $v["id"];
+                    if ($v["tipe_diskon"] === "persen") {
+                        $potongan = (int) floor($subtotal_asli * (int) $v["nilai_diskon"] / 100);
+                    } else {
+                        $potongan = (int) $v["nilai_diskon"];
+                    }
+                    $potongan = min($subtotal_asli, $potongan);
+                }
+            }
+        }
+    }
+
     if (empty($errors)) {
-        $info_sukses = "Validasi checkout tahap awal berhasil! Email: " . $email_pembeli;
+        $total_akhir = max(0, $subtotal_asli - $potongan);
+        $info_sukses = "Validasi checkout & diskon lolos! Subtotal: Rp" . number_format($subtotal_asli, 0, ",", ".")
+            . " | Potongan: Rp" . number_format($potongan, 0, ",", ".")
+            . " | Total Bayar: Rp" . number_format($total_akhir, 0, ",", ".");
     }
 }
 
@@ -150,7 +218,40 @@ require_once "includes/header.php";
                     <?php } ?>
                 </div>
 
-                <?php if ($mode === "guest") { ?>
+                <?php if ($mode === "member") { ?>
+                    <div class="mb-3">
+                        <label class="form-label">Pilih Potongan (Opsional, tidak bisa digabung)</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pilihan_diskon" id="opsiNone" value="none"
+                                   <?php echo ($pilihan_diskon === "none") ? "checked" : ""; ?> onchange="aturOpsiDiskon()">
+                            <label class="form-check-label" for="opsiNone">Tidak menggunakan potongan</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pilihan_diskon" id="opsiPoin" value="poin"
+                                   <?php echo ($pilihan_diskon === "poin") ? "checked" : ""; ?> onchange="aturOpsiDiskon()">
+                            <label class="form-check-label" for="opsiPoin">
+                                Pakai Poin (Saldo: <strong class="teks-aksen"><?php echo $saldo_poin; ?></strong> poin, 1 poin = Rp1.000)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="pilihan_diskon" id="opsiVoucher" value="voucher"
+                                   <?php echo ($pilihan_diskon === "voucher") ? "checked" : ""; ?> onchange="aturOpsiDiskon()">
+                            <label class="form-check-label" for="opsiVoucher">Pakai Kode Voucher</label>
+                        </div>
+                    </div>
+
+                    <div id="boxInputPoin" class="mb-3 d-none">
+                        <label class="form-label">Jumlah Poin yang Dipakai</label>
+                        <input type="number" name="jumlah_poin" min="1" max="<?php echo $saldo_poin; ?>"
+                               value="<?php echo (int) $jumlah_poin_input; ?>" class="form-control">
+                    </div>
+
+                    <div id="boxInputVoucher" class="mb-3 d-none">
+                        <label class="form-label">Kode Voucher</label>
+                        <input type="text" name="kode_voucher" value="<?php echo htmlspecialchars($kode_voucher); ?>"
+                               placeholder="Contoh: HEMAT10" class="form-control">
+                    </div>
+                <?php } else { ?>
                     <div class="alert alert-secondary small">
                         Mode Guest tidak memperoleh poin dan tidak dapat menggunakan kode voucher.
                     </div>
@@ -168,5 +269,27 @@ require_once "includes/header.php";
         </div>
     </div>
 </div>
+
+<script>
+function aturOpsiDiskon() {
+    var opsiPoin = document.getElementById("opsiPoin");
+    var opsiVoucher = document.getElementById("opsiVoucher");
+    var boxPoin = document.getElementById("boxInputPoin");
+    var boxVoucher = document.getElementById("boxInputVoucher");
+    if (!boxPoin || !boxVoucher) return;
+
+    var pakaiPoin = !!(opsiPoin && opsiPoin.checked);
+    var pakaiVoucher = !!(opsiVoucher && opsiVoucher.checked);
+
+    boxPoin.classList.toggle("d-none", !pakaiPoin);
+    boxVoucher.classList.toggle("d-none", !pakaiVoucher);
+
+    var inputPoin = boxPoin.querySelector("input[name='jumlah_poin']");
+    var inputVoucher = boxVoucher.querySelector("input[name='kode_voucher']");
+    if (inputPoin) inputPoin.disabled = !pakaiPoin;
+    if (inputVoucher) inputVoucher.disabled = !pakaiVoucher;
+}
+document.addEventListener("DOMContentLoaded", aturOpsiDiskon);
+</script>
 
 <?php require_once "includes/footer.php"; ?>
