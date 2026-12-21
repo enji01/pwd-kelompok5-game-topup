@@ -7,7 +7,7 @@ $total_produk = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS to
 $total_member = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM users WHERE role = 'member'"))["total"];
 $total_antrean = mysqli_fetch_assoc(mysqli_query($koneksi, "SELECT COUNT(*) AS total FROM transaksi WHERE status_pesanan = 'Menunggu Diproses'"))["total"];
 
-$judul_halaman = "Dashboard Admin - LimaTopUp";
+$judul_halaman = "Dashboard Admin - AFE Store";
 require_once "header_admin.php";
 ?>
 
@@ -17,22 +17,22 @@ require_once "header_admin.php";
     <div class="col-md-3 col-sm-6">
         <div class="kartu-gelap p-3">
             <div class="text-secondary small">Total Game</div>
-            <div class="fs-2 fw-bold text-info"><?php echo (int) $total_game; ?></div>
-            <a href="game.php" class="small text-info text-decoration-none">Kelola Game &rarr;</a>
+            <div class="fs-2 fw-bold teks-aksen"><?php echo (int) $total_game; ?></div>
+            <a href="game.php" class="small teks-aksen text-decoration-none">Kelola Game &rarr;</a>
         </div>
     </div>
     <div class="col-md-3 col-sm-6">
         <div class="kartu-gelap p-3">
             <div class="text-secondary small">Total Produk</div>
-            <div class="fs-2 fw-bold text-info"><?php echo (int) $total_produk; ?></div>
-            <a href="produk.php" class="small text-info text-decoration-none">Kelola Produk &rarr;</a>
+            <div class="fs-2 fw-bold teks-aksen"><?php echo (int) $total_produk; ?></div>
+            <a href="produk.php" class="small teks-aksen text-decoration-none">Kelola Produk &rarr;</a>
         </div>
     </div>
     <div class="col-md-3 col-sm-6">
         <div class="kartu-gelap p-3">
             <div class="text-secondary small">Total Member</div>
-            <div class="fs-2 fw-bold text-info"><?php echo (int) $total_member; ?></div>
-            <a href="member.php" class="small text-info text-decoration-none">Lihat Member &rarr;</a>
+            <div class="fs-2 fw-bold teks-aksen"><?php echo (int) $total_member; ?></div>
+            <a href="member.php" class="small teks-aksen text-decoration-none">Lihat Member &rarr;</a>
         </div>
     </div>
     <div class="col-md-3 col-sm-6">
