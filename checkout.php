@@ -73,7 +73,6 @@ if ($mode === "member") {
 }
 
 $errors = array();
-$info_sukses = "";
 $email_pembeli = ($mode === "member") ? $_SESSION["email"] : "";
 $pilihan_diskon = "none";
 $kode_voucher = "";
@@ -144,9 +143,68 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if (empty($errors)) {
         $total_akhir = max(0, $subtotal_asli - $potongan);
-        $info_sukses = "Validasi checkout & diskon lolos! Subtotal: Rp" . number_format($subtotal_asli, 0, ",", ".")
-            . " | Potongan: Rp" . number_format($potongan, 0, ",", ".")
-            . " | Total Bayar: Rp" . number_format($total_akhir, 0, ",", ".");
+        $kode_invoice = "INV-" . date("YmdHis") . "-" . rand(100, 999);
+        $user_id_simpan = ($mode === "member") ? (int) $_SESSION["user_id"] : null;
+        $game_id_utama = $item_tervalidasi[0]["game_id"];
+        $akun_tujuan_utama = $item_tervalidasi[0]["akun_tujuan"];
+        if (count($item_tervalidasi) > 1) {
+            $akun_tujuan_utama .= " (+ " . (count($item_tervalidasi) - 1) . " item lainnya)";
+        }
+
+        $sql_trx = "INSERT INTO transaksi
+            (kode_invoice, user_id, email_pembeli, game_id, akun_tujuan, voucher_id,
+             poin_digunakan, potongan_harga, subtotal, total, poin_didapat, status_pembayaran, status_pesanan)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'Pending', 'Menunggu Pembayaran')";
+        $stmt_trx = mysqli_prepare($koneksi, $sql_trx);
+        mysqli_stmt_bind_param(
+            $stmt_trx,
+            "sisisiiiii",
+            $kode_invoice,
+            $user_id_simpan,
+            $email_pembeli,
+            $game_id_utama,
+            $akun_tujuan_utama,
+            $voucher_id,
+            $poin_dipakai,
+            $potongan,
+            $subtotal_asli,
+            $total_akhir
+        );
+
+        if (mysqli_stmt_execute($stmt_trx)) {
+            $transaksi_id = mysqli_insert_id($koneksi);
+            mysqli_stmt_close($stmt_trx);
+
+            $sql_dt = "INSERT INTO detail_transaksi (transaksi_id, product_id, akun_tujuan, jumlah, harga_satuan, subtotal)
+                       VALUES (?, ?, ?, ?, ?, ?)";
+            $stmt_dt = mysqli_prepare($koneksi, $sql_dt);
+            foreach ($item_tervalidasi as $det) {
+                mysqli_stmt_bind_param(
+                    $stmt_dt,
+                    "iisiii",
+                    $transaksi_id,
+                    $det["product_id"],
+                    $det["akun_tujuan"],
+                    $det["jumlah"],
+                    $det["harga_satuan"],
+                    $det["subtotal"]
+                );
+                mysqli_stmt_execute($stmt_dt);
+            }
+            mysqli_stmt_close($stmt_dt);
+
+            if ($mode === "member") {
+                unset($_SESSION["keranjang"]);
+            } else {
+                unset($_SESSION["checkout_guest"]);
+            }
+
+            header("Location: pembayaran.php?invoice=" . urlencode($kode_invoice));
+            exit;
+        } else {
+            $errors[] = "Gagal membuat transaksi: " . mysqli_stmt_error($stmt_trx);
+            mysqli_stmt_close($stmt_trx);
+        }
     }
 }
 
@@ -198,10 +256,6 @@ require_once "includes/header.php";
                         <?php } ?>
                     </ul>
                 </div>
-            <?php } ?>
-
-            <?php if ($info_sukses !== "") { ?>
-                <div class="alert alert-success"><?php echo htmlspecialchars($info_sukses); ?></div>
             <?php } ?>
 
             <form method="POST" action="checkout.php" class="form-validasi-js">
