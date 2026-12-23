@@ -22,15 +22,58 @@ if ($trx["status_pembayaran"] === "Success") {
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $trx_id = (int) $trx["id"];
+    $poin_bonus = ($trx["user_id"] !== null) ? (int) floor((int) $trx["total"] / 100) : 0;
 
-    // Guard anti-double-submit: hanya perbarui jika status_pembayaran masih Pending
     $sql_upd = "UPDATE transaksi
-                SET status_pembayaran = 'Success', status_pesanan = 'Menunggu Diproses'
+                SET status_pembayaran = 'Success', status_pesanan = 'Menunggu Diproses', poin_didapat = ?
                 WHERE id = ? AND status_pembayaran = 'Pending'";
     $stmt_upd = mysqli_prepare($koneksi, $sql_upd);
-    mysqli_stmt_bind_param($stmt_upd, "i", $trx_id);
+    mysqli_stmt_bind_param($stmt_upd, "ii", $poin_bonus, $trx_id);
     mysqli_stmt_execute($stmt_upd);
+    $baris_berubah = mysqli_affected_rows($koneksi);
     mysqli_stmt_close($stmt_upd);
+
+    if ($baris_berubah > 0) {
+        if ($trx["voucher_id"] !== null) {
+            $vid = (int) $trx["voucher_id"];
+            $stmt_kv = mysqli_prepare($koneksi, "UPDATE vouchers SET kuota = kuota - 1 WHERE id = ? AND kuota > 0");
+            mysqli_stmt_bind_param($stmt_kv, "i", $vid);
+            mysqli_stmt_execute($stmt_kv);
+            mysqli_stmt_close($stmt_kv);
+        }
+
+        if ($trx["user_id"] !== null) {
+            $uid = (int) $trx["user_id"];
+            $p_pakai = (int) $trx["poin_digunakan"];
+
+            if ($p_pakai > 0) {
+                $stmt_pot = mysqli_prepare($koneksi, "UPDATE users SET poin = GREATEST(0, poin - ?) WHERE id = ?");
+                mysqli_stmt_bind_param($stmt_pot, "ii", $p_pakai, $uid);
+                mysqli_stmt_execute($stmt_pot);
+                mysqli_stmt_close($stmt_pot);
+
+                $minus = -$p_pakai;
+                $ket_pakai = "Digunakan pada transaksi " . $trx["kode_invoice"];
+                $stmt_h1 = mysqli_prepare($koneksi, "INSERT INTO point_histories (user_id, transaksi_id, perubahan_poin, keterangan) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_h1, "iiis", $uid, $trx_id, $minus, $ket_pakai);
+                mysqli_stmt_execute($stmt_h1);
+                mysqli_stmt_close($stmt_h1);
+            }
+
+            if ($poin_bonus > 0) {
+                $stmt_add = mysqli_prepare($koneksi, "UPDATE users SET poin = poin + ? WHERE id = ?");
+                mysqli_stmt_bind_param($stmt_add, "ii", $poin_bonus, $uid);
+                mysqli_stmt_execute($stmt_add);
+                mysqli_stmt_close($stmt_add);
+
+                $ket_bonus = "Bonus transaksi " . $trx["kode_invoice"];
+                $stmt_h2 = mysqli_prepare($koneksi, "INSERT INTO point_histories (user_id, transaksi_id, perubahan_poin, keterangan) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_h2, "iiis", $uid, $trx_id, $poin_bonus, $ket_bonus);
+                mysqli_stmt_execute($stmt_h2);
+                mysqli_stmt_close($stmt_h2);
+            }
+        }
+    }
 
     header("Location: pembayaran_sukses.php?invoice=" . urlencode($trx["kode_invoice"]));
     exit;
