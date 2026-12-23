@@ -28,7 +28,7 @@ require_once "includes/header.php";
                 <div class="small teks-aksen fw-semibold mb-1">Keuntungan Member</div>
                 <ul class="small text-secondary mb-0 ps-3">
                     <li>Beli banyak item sekaligus</li>
-                    <li>Kumpulkan 1 poin / Rp10.000</li>
+                    <li>Kumpulkan 1 poin / Rp100 (1%)</li>
                     <li>Tukar poin atau kode voucher</li>
                 </ul>
             </div>
