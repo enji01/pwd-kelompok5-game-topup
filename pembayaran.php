@@ -20,6 +20,22 @@ if ($trx["status_pembayaran"] === "Success") {
     exit;
 }
 
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $trx_id = (int) $trx["id"];
+
+    // Guard anti-double-submit: hanya perbarui jika status_pembayaran masih Pending
+    $sql_upd = "UPDATE transaksi
+                SET status_pembayaran = 'Success', status_pesanan = 'Menunggu Diproses'
+                WHERE id = ? AND status_pembayaran = 'Pending'";
+    $stmt_upd = mysqli_prepare($koneksi, $sql_upd);
+    mysqli_stmt_bind_param($stmt_upd, "i", $trx_id);
+    mysqli_stmt_execute($stmt_upd);
+    mysqli_stmt_close($stmt_upd);
+
+    header("Location: pembayaran_sukses.php?invoice=" . urlencode($trx["kode_invoice"]));
+    exit;
+}
+
 // Ganti URL di bawah dengan link gambar statis QR simulasi di Google Drive kelompokmu
 $url_qr_simulasi = "https://drive.google.com/uc?export=view&id=GANTI_DENGAN_ID_GAMBAR_QR_GOOGLE_DRIVE";
 
@@ -43,7 +59,7 @@ require_once "includes/header.php";
                      onerror="this.style.display='none'; document.getElementById('qrFallback').style.display='flex';">
                 <div id="qrFallback" style="display: none; width: 210px; height: 210px;"
                      class="align-items-center justify-content-center text-dark fw-bold border border-dark rounded p-2">
-                    QR SIMULASI<br>
+                    QR SIMULASI<br>(Ganti Link GDrive)
                 </div>
             </div>
 
