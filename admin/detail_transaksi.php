@@ -26,7 +26,7 @@ if (!$trx) {
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $status_baru = $_POST["status_pesanan"] ?? "";
     $status_lama = $trx["status_pesanan"];
-    $daftar_status = array("Menunggu Diproses", "Diproses", "Selesai");
+    $daftar_status = array("Menunggu Diproses", "Diproses", "Selesai", "Dibatalkan");
 
     if (!in_array($status_baru, $daftar_status, true)) {
         $errors[] = "Status pesanan tidak valid.";
@@ -37,6 +37,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         mysqli_stmt_bind_param($stmt_up, "si", $status_baru, $trx_id);
         mysqli_stmt_execute($stmt_up);
         mysqli_stmt_close($stmt_up);
+
+        if ($status_baru === "Dibatalkan" && $trx["user_id"] !== null) {
+            $uid = (int) $trx["user_id"];
+
+            if ((int) $trx["poin_digunakan"] > 0) {
+                $p_kembali = (int) $trx["poin_digunakan"];
+                $stmt_rk = mysqli_prepare($koneksi, "UPDATE users SET poin = poin + ? WHERE id = ?");
+                mysqli_stmt_bind_param($stmt_rk, "ii", $p_kembali, $uid);
+                mysqli_stmt_execute($stmt_rk);
+                mysqli_stmt_close($stmt_rk);
+
+                $ket_rk = "Pengembalian poin pembatalan " . $trx["kode_invoice"];
+                $stmt_hk = mysqli_prepare($koneksi, "INSERT INTO point_histories (user_id, transaksi_id, perubahan_poin, keterangan) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_hk, "iiis", $uid, $trx_id, $p_kembali, $ket_rk);
+                mysqli_stmt_execute($stmt_hk);
+                mysqli_stmt_close($stmt_hk);
+            }
+
+            if ($trx["status_pembayaran"] === "Success" && (int) $trx["poin_didapat"] > 0) {
+                $p_tarik = (int) $trx["poin_didapat"];
+                $stmt_tr = mysqli_prepare($koneksi, "UPDATE users SET poin = GREATEST(0, poin - ?) WHERE id = ?");
+                mysqli_stmt_bind_param($stmt_tr, "ii", $p_tarik, $uid);
+                mysqli_stmt_execute($stmt_tr);
+                mysqli_stmt_close($stmt_tr);
+
+                $minus_tarik = -$p_tarik;
+                $ket_tr = "Penarikan poin bonus pembatalan " . $trx["kode_invoice"];
+                $stmt_ht = mysqli_prepare($koneksi, "INSERT INTO point_histories (user_id, transaksi_id, perubahan_poin, keterangan) VALUES (?, ?, ?, ?)");
+                mysqli_stmt_bind_param($stmt_ht, "iiis", $uid, $trx_id, $minus_tarik, $ket_tr);
+                mysqli_stmt_execute($stmt_ht);
+                mysqli_stmt_close($stmt_ht);
+            }
+        }
 
         header("Location: detail_transaksi.php?id=" . $trx_id . "&status=diperbarui");
         exit;
@@ -121,7 +154,7 @@ require_once "header_admin.php";
                     <label class="form-label small">Ubah Status Pesanan</label>
                     <select name="status_pesanan" class="form-select form-select-sm"
                             <?php echo ($trx["status_pesanan"] === "Selesai" || $trx["status_pesanan"] === "Dibatalkan") ? "disabled" : ""; ?>>
-                        <?php foreach (array("Menunggu Diproses", "Diproses", "Selesai") as $st) { ?>
+                        <?php foreach (array("Menunggu Diproses", "Diproses", "Selesai", "Dibatalkan") as $st) { ?>
                             <option value="<?php echo $st; ?>" <?php echo ($trx["status_pesanan"] === $st) ? "selected" : ""; ?>>
                                 <?php echo $st; ?>
                             </option>
