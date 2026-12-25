@@ -3,6 +3,8 @@ require_once "cek_admin.php";
 require_once "../config/koneksi.php";
 
 $trx_id = (int) ($_GET["id"] ?? 0);
+$errors = array();
+$status_msg = $_GET["status"] ?? "";
 
 $sql_hdr = "SELECT t.*, g.nama_game, u.nama AS nama_member, v.kode AS kode_voucher
             FROM transaksi t
@@ -19,6 +21,26 @@ mysqli_stmt_close($stmt_hdr);
 if (!$trx) {
     header("Location: transaksi.php");
     exit;
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $status_baru = $_POST["status_pesanan"] ?? "";
+    $status_lama = $trx["status_pesanan"];
+    $daftar_status = array("Menunggu Diproses", "Diproses", "Selesai");
+
+    if (!in_array($status_baru, $daftar_status, true)) {
+        $errors[] = "Status pesanan tidak valid.";
+    } elseif ($status_lama === "Selesai" || $status_lama === "Dibatalkan") {
+        $errors[] = "Pesanan yang sudah Selesai atau Dibatalkan tidak dapat diubah lagi.";
+    } else {
+        $stmt_up = mysqli_prepare($koneksi, "UPDATE transaksi SET status_pesanan = ? WHERE id = ?");
+        mysqli_stmt_bind_param($stmt_up, "si", $status_baru, $trx_id);
+        mysqli_stmt_execute($stmt_up);
+        mysqli_stmt_close($stmt_up);
+
+        header("Location: detail_transaksi.php?id=" . $trx_id . "&status=diperbarui");
+        exit;
+    }
 }
 
 $sql_item = "SELECT dt.akun_tujuan, dt.jumlah, dt.harga_satuan, dt.subtotal, p.nama_produk, g.nama_game
@@ -39,6 +61,14 @@ require_once "header_admin.php";
     <h3 class="mb-0">Detail Transaksi: <span class="teks-aksen"><?php echo htmlspecialchars($trx["kode_invoice"]); ?></span></h3>
     <a href="transaksi.php" class="btn btn-outline-secondary btn-sm">Kembali</a>
 </div>
+
+<?php if ($status_msg === "diperbarui") { ?>
+    <div class="alert alert-success">Status pesanan berhasil diperbarui.</div>
+<?php } ?>
+
+<?php if (!empty($errors)) { ?>
+    <div class="alert alert-danger"><ul class="mb-0"><?php foreach ($errors as $p) echo "<li>" . htmlspecialchars($p) . "</li>"; ?></ul></div>
+<?php } ?>
 
 <div class="row g-4">
     <div class="col-lg-8">
@@ -81,11 +111,32 @@ require_once "header_admin.php";
 
     <div class="col-lg-4">
         <div class="kartu-gelap p-3">
-            <h5 class="mb-3">Informasi Pesanan</h5>
+            <h5 class="mb-3">Kelola Status Pesanan</h5>
             <p class="small mb-1">Pembeli: <strong><?php echo $trx["nama_member"] ? htmlspecialchars($trx["nama_member"]) : "Guest"; ?></strong></p>
             <p class="small mb-1">Email: <?php echo htmlspecialchars($trx["email_pembeli"]); ?></p>
-            <p class="small mb-1">Status Bayar: <span class="badge bg-secondary"><?php echo htmlspecialchars($trx["status_pembayaran"]); ?></span></p>
-            <p class="small mb-0">Status Pesanan: <span class="badge bg-aksen text-dark"><?php echo htmlspecialchars($trx["status_pesanan"]); ?></span></p>
+            <p class="small mb-3">Status Bayar: <span class="badge bg-secondary"><?php echo htmlspecialchars($trx["status_pembayaran"]); ?></span></p>
+
+            <form method="POST" action="detail_transaksi.php?id=<?php echo $trx_id; ?>">
+                <div class="mb-3">
+                    <label class="form-label small">Ubah Status Pesanan</label>
+                    <select name="status_pesanan" class="form-select form-select-sm"
+                            <?php echo ($trx["status_pesanan"] === "Selesai" || $trx["status_pesanan"] === "Dibatalkan") ? "disabled" : ""; ?>>
+                        <?php foreach (array("Menunggu Diproses", "Diproses", "Selesai") as $st) { ?>
+                            <option value="<?php echo $st; ?>" <?php echo ($trx["status_pesanan"] === $st) ? "selected" : ""; ?>>
+                                <?php echo $st; ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <?php if ($trx["status_pesanan"] !== "Selesai" && $trx["status_pesanan"] !== "Dibatalkan") { ?>
+                    <button type="submit" class="btn btn-aksen btn-sm w-100"
+                            onclick="return confirm('Simpan perubahan status pesanan?');">
+                        Perbarui Status
+                    </button>
+                <?php } else { ?>
+                    <div class="alert alert-secondary small mb-0">Pesanan sudah final (<?php echo htmlspecialchars($trx["status_pesanan"]); ?>).</div>
+                <?php } ?>
+            </form>
         </div>
     </div>
 </div>
