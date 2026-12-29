@@ -17,7 +17,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
     $konfirmasi = $_POST["konfirmasi_password"] ?? "";
 
-    // 1. Validasi data masukan di server
     if (empty($nama)) {
         $errors[] = "Nama lengkap wajib diisi.";
     } elseif (strlen($nama) > 100) {
@@ -38,7 +37,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Konfirmasi password tidak cocok.";
     }
 
-    // 2. Cek apakah email sudah dipakai akun lain
     if (empty($errors)) {
         $sql_cek = "SELECT id FROM users WHERE email = ? LIMIT 1";
         $stmt_cek = mysqli_prepare($koneksi, $sql_cek);
@@ -52,7 +50,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         mysqli_stmt_close($stmt_cek);
     }
 
-    // 3. Simpan Member baru dengan password terenkripsi
     if (empty($errors)) {
         $password_hash = password_hash($password, PASSWORD_DEFAULT);
         $sql_simpan = "INSERT INTO users (nama, email, password, role, poin) VALUES (?, ?, ?, 'member', 0)";

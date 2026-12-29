@@ -18,7 +18,6 @@ if (!$game) {
     exit;
 }
 
-// Ambil paket produk aktif milik game ini
 $sql_produk = "SELECT id, nama_produk, harga FROM products WHERE game_id = ? AND status_aktif = 1 ORDER BY harga ASC";
 $stmt_produk = mysqli_prepare($koneksi, $sql_produk);
 mysqli_stmt_bind_param($stmt_produk, "i", $game["id"]);
@@ -47,7 +46,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Pilih salah satu paket item top-up terlebih dahulu.";
     }
 
-    // Validasi ke database dummy lokal
     $pemain = null;
     if (empty($errors)) {
         if ($game["tipe_form"] === "ff") {
@@ -70,7 +68,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
-    // Jika validasi akun cocok DAN pengguna menekan tombol lanjut beli/keranjang
     if (empty($errors) && $pemain && $aksi === "lanjut") {
         $sql_prod = "SELECT id, nama_produk, harga FROM products WHERE id = ? AND game_id = ? AND status_aktif = 1 LIMIT 1";
         $stmt_prod = mysqli_prepare($koneksi, $sql_prod);
@@ -93,7 +90,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (!isset($_SESSION["keranjang"]) || !is_array($_SESSION["keranjang"])) {
                     $_SESSION["keranjang"] = array();
                 }
-                // Jika produk dan akun tujuan sama sudah ada di keranjang, cukup tambah jumlahnya
                 $sudah_ada = false;
                 foreach ($_SESSION["keranjang"] as $idx => $item_lama) {
                     if ((int) $item_lama["product_id"] === (int) $produk["id"] && $item_lama["akun_tujuan"] === $akun_tujuan) {
@@ -116,7 +112,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 header("Location: keranjang.php?status=ditambah");
                 exit;
             } else {
-                // Jalur Guest: simpan tepat 1 item dan langsung ke checkout
                 $_SESSION["checkout_guest"] = array(
                     "product_id" => (int) $produk["id"],
                     "game_id" => (int) $game["id"],

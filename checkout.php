@@ -8,7 +8,6 @@ if ($role_aktif === "admin") {
     exit;
 }
 
-// Tentukan mode checkout: Member dari keranjang, atau Guest dari checkout_guest (1 item)
 $mode = "";
 $daftar_mentah = array();
 if ($role_aktif === "member" && !empty($_SESSION["keranjang"])) {
@@ -22,7 +21,6 @@ if ($role_aktif === "member" && !empty($_SESSION["keranjang"])) {
     exit;
 }
 
-// Ambil harga asli dari database (mencegah manipulasi harga dari browser)
 $item_tervalidasi = array();
 $subtotal_asli = 0;
 
@@ -61,7 +59,6 @@ if (empty($item_tervalidasi)) {
     exit;
 }
 
-// Jika Member, ambil saldo poin terbaru dari tabel users
 $saldo_poin = 0;
 if ($mode === "member") {
     $stmt_u = mysqli_prepare($koneksi, "SELECT poin FROM users WHERE id = ? LIMIT 1");
@@ -100,7 +97,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $poin_dipakai = 0;
     $voucher_id = null;
 
-    // Member boleh menggabungkan Kode Voucher dan Switch Poin (1 Poin = Rp1)
     if ($mode === "member") {
         $kode_voucher = strtoupper(trim($_POST["kode_voucher"] ?? ""));
         $pakai_poin = isset($_POST["pakai_poin"]) && $_POST["pakai_poin"] === "1";
@@ -133,14 +129,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         }
 
-        // Hitung potongan poin jika saklar ON dan aksi adalah checkout
         if ($aksi === "checkout" && $pakai_poin) {
             if ($saldo_poin <= 0) {
                 $errors[] = "Saldo poinmu tidak mencukupi (saldo saat ini: 0 poin).";
             } else {
                 $sisa_tagihan = max(0, $subtotal_asli - $potongan_voucher);
                 $poin_dipakai = min($saldo_poin, $sisa_tagihan);
-                $potongan_poin = $poin_dipakai; // 1 poin = Rp1
+                $potongan_poin = $poin_dipakai;
             }
         }
     }
