@@ -5,7 +5,6 @@ require_once "../config/koneksi.php";
 $errors = array();
 $status_msg = $_GET["status"] ?? "";
 
-// Proses Hapus Data
 if (isset($_GET["hapus"])) {
     $id_hapus = (int) $_GET["hapus"];
     $stmt_del = mysqli_prepare($koneksi, "DELETE FROM games WHERE id = ?");
@@ -25,7 +24,6 @@ if (isset($_GET["hapus"])) {
     }
 }
 
-// Ambil data untuk mode Edit jika ?edit= ada
 $edit_data = null;
 if (isset($_GET["edit"])) {
     $id_edit = (int) $_GET["edit"];
@@ -36,7 +34,6 @@ if (isset($_GET["edit"])) {
     mysqli_stmt_close($stmt_e);
 }
 
-// Proses Tambah / Ubah Data
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $id_post = (int) ($_POST["id"] ?? 0);
     $nama_game = trim($_POST["nama_game"] ?? "");

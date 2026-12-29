@@ -79,8 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 
-// Ganti URL di bawah dengan link gambar statis QR simulasi di Google Drive kelompokmu
-$url_qr_simulasi = "https://drive.google.com/uc?export=view&id=GANTI_DENGAN_ID_GAMBAR_QR_GOOGLE_DRIVE";
+$url_qr_simulasi = "assets/img/bing_generated_qrcode.png";
 
 $judul_halaman = "Simulasi Pembayaran - AFE Store";
 require_once "includes/header.php";

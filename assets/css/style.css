@@ -34,7 +34,6 @@ main.container {
     flex: 1;
 }
 
-/* Navbar & Footer ala Top-Up Store */
 .nav-kustom {
     background-color: rgba(11, 12, 16, 0.92);
     backdrop-filter: blur(10px);
@@ -52,7 +51,6 @@ main.container {
     border-top: 1px solid var(--border-halus);
 }
 
-/* Warna Aksen & Tombol Utama (Warm Gold / Amber) */
 .teks-aksen {
     color: var(--aksen-utama) !important;
 }
@@ -93,7 +91,6 @@ main.container {
     padding: 0.42rem 0.65rem;
 }
 
-/* Banner Promo Beranda */
 .promo-showcase {
     background:
         radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 45%),
@@ -129,7 +126,6 @@ main.container {
     justify-content: center;
 }
 
-/* Kartu & Form Input Gelap */
 .kartu-gelap {
     background-color: var(--bg-permukaan);
     border: 1px solid var(--border-halus);
@@ -160,7 +156,6 @@ main.container {
     color: var(--teks-sekunder);
 }
 
-/* Kartu Game ala Toko Top-Up (IFGameshop / Codashop / Laperstore) */
 .kartu-game-store {
     background-color: var(--bg-permukaan);
     border: 1px solid var(--border-halus);
@@ -199,7 +194,6 @@ main.container {
     transform: scale(1.04);
 }
 
-/* Lingkaran Nomor Langkah di Halaman Detail Game */
 .lingkaran-step {
     width: 30px;
     height: 30px;
@@ -214,7 +208,6 @@ main.container {
     flex-shrink: 0;
 }
 
-/* Kartu Paket Nominal */
 .pilihan-paket-label {
     display: block;
     background-color: var(--bg-input);
